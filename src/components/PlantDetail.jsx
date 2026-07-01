@@ -280,7 +280,7 @@ function PlantEditForm({ plant, onSave, onCancel }) {
   )
 }
 
-export function PlantFormFields({ form, setForm, onSubmit, submitLabel }) {
+export function PlantFormFields({ form, setForm, onSubmit, submitLabel, children }) {
   return (
     <form onSubmit={onSubmit} className="px-6 pb-6 space-y-4">
       <div>
@@ -376,6 +376,8 @@ export function PlantFormFields({ form, setForm, onSubmit, submitLabel }) {
           className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-plant-500 focus:border-transparent outline-none transition-all resize-none"
         />
       </div>
+
+      {children}
 
       <button
         type="submit"

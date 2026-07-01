@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Plus } from 'lucide-react'
+import { X, Plus, Image as ImageIcon } from 'lucide-react'
 import { PlantFormFields } from './PlantDetail'
 
 export default function PlantModal({ onClose, onAdd }) {
@@ -15,6 +15,19 @@ export default function PlantModal({ onClose, onAdd }) {
     lastWatered: new Date().toISOString(),
     lastFertilized: '',
   })
+
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      setForm({
+        ...form,
+        photos: [{ id: crypto.randomUUID(), dataUrl: ev.target.result, date: new Date().toISOString() }],
+      })
+    }
+    reader.readAsDataURL(file)
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -35,7 +48,22 @@ export default function PlantModal({ onClose, onAdd }) {
             <X className="w-5 h-5" />
           </button>
         </div>
-        <PlantFormFields form={form} setForm={setForm} onSubmit={handleSubmit} submitLabel="Add Plant" />
+        <PlantFormFields form={form} setForm={setForm} onSubmit={handleSubmit} submitLabel="Add Plant">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Plant Photo</label>
+            <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-plant-400 hover:bg-plant-50 transition-colors overflow-hidden">
+              {form.photos?.[0] ? (
+                <img src={form.photos[0].dataUrl} alt="Plant preview" className="w-full max-h-40 object-cover rounded-lg" />
+              ) : (
+                <>
+                  <ImageIcon className="w-8 h-8 text-gray-400" />
+                  <span className="text-sm text-gray-500">Click to upload a photo</span>
+                </>
+              )}
+              <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+            </label>
+          </div>
+        </PlantFormFields>
       </div>
     </div>
   )
