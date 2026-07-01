@@ -47,7 +47,7 @@ export function usePlants() {
     setPlants((prev) => prev.filter((p) => p.id !== id))
   }, [])
 
-  const addPhoto = useCallback((plantId, dataUrl) => {
+  const addPhoto = useCallback((plantId, dataUrl, entry = {}) => {
     setPlants((prev) =>
       prev.map((p) =>
         p.id === plantId
@@ -55,7 +55,12 @@ export function usePlants() {
               ...p,
               photos: [
                 ...(p.photos || []),
-                { id: crypto.randomUUID(), dataUrl, date: new Date().toISOString() },
+                {
+                  id: crypto.randomUUID(),
+                  dataUrl,
+                  date: entry.date || new Date().toISOString(),
+                  note: entry.note || '',
+                },
               ],
             }
           : p

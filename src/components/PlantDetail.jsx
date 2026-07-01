@@ -13,6 +13,7 @@ export default function PlantDetail({ plant, onClose, onUpdate, onDelete, onAddP
   const [editing, setEditing] = useState(false)
   const [showPhotoForm, setShowPhotoForm] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [journalEntry, setJournalEntry] = useState({ date: todayISO(), note: '' })
 
   const waterDays = daysUntilNext(plant.lastWatered, plant.wateringFrequencyDays)
   const fertDays = daysUntilNext(plant.lastFertilized, plant.fertilizingFrequencyDays)
@@ -22,7 +23,8 @@ export default function PlantDetail({ plant, onClose, onUpdate, onDelete, onAddP
     if (!file) return
     const reader = new FileReader()
     reader.onload = (ev) => {
-      onAddPhoto(plant.id, ev.target.result)
+      onAddPhoto(plant.id, ev.target.result, journalEntry)
+      setJournalEntry({ date: todayISO(), note: '' })
       setShowPhotoForm(false)
     }
     reader.readAsDataURL(file)
@@ -194,51 +196,78 @@ export default function PlantDetail({ plant, onClose, onUpdate, onDelete, onAddP
             )}
           </div>
 
-          {/* Photo gallery */}
           <div className="mt-6">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Photos ({plant.photos?.length || 0})</h3>
+              <div>
+                <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Growth Journal ({plant.photos?.length || 0})</h3>
+                {plant.photos?.length > 1 && (
+                  <p className="text-xs text-gray-400 mt-1">Tracking since {formatDate(plant.photos[0].date)}</p>
+                )}
+              </div>
               <button
                 onClick={() => setShowPhotoForm(!showPhotoForm)}
                 className="flex items-center gap-1 text-sm text-plant-600 hover:text-plant-700 font-medium"
               >
                 <Plus className="w-4 h-4" />
-                Add photo
+                Add entry
               </button>
             </div>
 
             {showPhotoForm && (
-              <div className="mb-3">
-                <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-plant-400 hover:bg-plant-50 transition-colors">
+              <div className="mb-4 p-4 rounded-xl border border-plant-100 bg-plant-50/50 space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Entry Date</label>
+                  <input
+                    type="date"
+                    value={journalEntry.date}
+                    onChange={(e) => setJournalEntry({ ...journalEntry, date: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-plant-500 focus:border-transparent outline-none transition-all bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Journal Note</label>
+                  <textarea
+                    value={journalEntry.note}
+                    onChange={(e) => setJournalEntry({ ...journalEntry, note: e.target.value })}
+                    rows="2"
+                    placeholder="New leaf, repotted, first bloom, etc."
+                    className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-plant-500 focus:border-transparent outline-none transition-all resize-none bg-white"
+                  />
+                </div>
+                <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-plant-400 hover:bg-white transition-colors bg-white/70">
                   <ImageIcon className="w-8 h-8 text-gray-400" />
-                  <span className="text-sm text-gray-500">Click to upload a photo</span>
+                  <span className="text-sm text-gray-500">Click to take or upload a photo</span>
                   <input type="file" accept="image/*" capture="environment" onChange={handlePhotoUpload} className="hidden" />
                 </label>
               </div>
             )}
 
             {plant.photos?.length > 0 ? (
-              <div className="grid grid-cols-3 gap-2">
-                {plant.photos.map((photo) => (
-                  <div key={photo.id} className="relative group rounded-lg overflow-hidden aspect-square">
-                    <img src={photo.dataUrl} alt="" className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+              <div className="space-y-3">
+                {[...plant.photos].sort((a, b) => new Date(b.date) - new Date(a.date)).map((photo) => (
+                  <div key={photo.id} className="group rounded-xl border border-gray-200 bg-white overflow-hidden">
+                    <img src={photo.dataUrl} alt="" className="w-full max-h-72 object-cover" />
+                    <div className="p-3 flex items-start justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+                          <Calendar className="w-4 h-4 text-gray-400" />
+                          {formatDate(photo.date)}
+                        </div>
+                        {photo.note && <p className="text-sm text-gray-600 mt-1 whitespace-pre-wrap">{photo.note}</p>}
+                      </div>
                       <button
                         onClick={() => onRemovePhoto(plant.id, photo.id)}
-                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-full bg-white/90 text-red-500 hover:bg-white transition-all"
+                        className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 p-1.5 rounded-full bg-red-50 text-red-500 hover:bg-red-100 transition-all"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
-                    </div>
-                    <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs px-2 py-0.5">
-                      {formatDate(photo.date)}
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
               !showPhotoForm && (
-                <p className="text-sm text-gray-400">No photos yet. Add one to track growth over time!</p>
+                <p className="text-sm text-gray-400">No journal entries yet. Add one to track growth over time!</p>
               )
             )}
           </div>
