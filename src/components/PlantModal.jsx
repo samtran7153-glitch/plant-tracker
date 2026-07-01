@@ -60,7 +60,7 @@ export default function PlantModal({ onClose, onAdd }) {
                   <span className="text-sm text-gray-500">Click to upload a photo</span>
                 </>
               )}
-              <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+              <input type="file" accept="image/*" capture="environment" onChange={handlePhotoUpload} className="hidden" />
             </label>
           </div>
         </PlantFormFields>

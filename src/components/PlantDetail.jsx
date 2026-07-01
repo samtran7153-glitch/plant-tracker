@@ -212,7 +212,7 @@ export default function PlantDetail({ plant, onClose, onUpdate, onDelete, onAddP
                 <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-plant-400 hover:bg-plant-50 transition-colors">
                   <ImageIcon className="w-8 h-8 text-gray-400" />
                   <span className="text-sm text-gray-500">Click to upload a photo</span>
-                  <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                  <input type="file" accept="image/*" capture="environment" onChange={handlePhotoUpload} className="hidden" />
                 </label>
               </div>
             )}
