@@ -21,7 +21,8 @@ export default function App() {
   } = usePlants()
 
   const [showAddModal, setShowAddModal] = useState(false)
-  const [selectedPlant, setSelectedPlant] = useState(null)
+  const [selectedPlantId, setSelectedPlantId] = useState(null)
+  const selectedPlant = plants.find((p) => p.id === selectedPlantId) || null
   const [search, setSearch] = useState('')
   const [filterLocation, setFilterLocation] = useState('')
   const [filterSunlight, setFilterSunlight] = useState('')
@@ -191,7 +192,7 @@ export default function App() {
               <PlantCard
                 key={plant.id}
                 plant={plant}
-                onClick={() => setSelectedPlant(plant)}
+                onClick={() => setSelectedPlantId(plant.id)}
                 onQuickWater={handleQuickWater}
               />
             ))}
@@ -223,11 +224,11 @@ export default function App() {
       {selectedPlant && (
         <PlantDetail
           plant={selectedPlant}
-          onClose={() => setSelectedPlant(null)}
+          onClose={() => setSelectedPlantId(null)}
           onUpdate={updatePlant}
           onDelete={(id) => {
             deletePlant(id)
-            setSelectedPlant(null)
+            setSelectedPlantId(null)
           }}
           onAddPhoto={addPhoto}
           onRemovePhoto={removePhoto}
@@ -247,7 +248,7 @@ function EmptyState({ onAdd }) {
       </div>
       <h2 className="text-2xl font-bold text-gray-700">No plants yet!</h2>
       <p className="text-gray-500 mt-2 max-w-sm mx-auto">
-        Start tracking your brother's plant collection by adding the first plant.
+        Start tracking your plant collection by adding your first plant.
       </p>
       <button
         onClick={onAdd}
